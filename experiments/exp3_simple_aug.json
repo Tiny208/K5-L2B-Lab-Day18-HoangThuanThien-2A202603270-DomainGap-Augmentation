@@ -1,0 +1,17 @@
+{
+  "note": "Giữ cấu hình trộn exp2_mix_100_day và chỉ bật augmentation đơn giản (lật ngang, HSV, dịch chuyển, thu phóng) để đo riêng tác động của biến đổi cơ bản lên ánh sáng và kích thước vật thể.",
+  "real": 3,
+  "synth": {"count": 100, "night": 0, "rain": 0, "fog": 0},
+  "augment": {
+    "fliplr": 0.5,
+    "hsv_h": 0.015,
+    "hsv_s": 0.5,
+    "hsv_v": 0.4,
+    "translate": 0.1,
+    "scale": 0.4
+  },
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

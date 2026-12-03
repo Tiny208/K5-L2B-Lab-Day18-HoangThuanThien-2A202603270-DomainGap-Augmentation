@@ -1,0 +1,22 @@
+{
+  "note": "Từ cấu hình tốt nhất exp3_simple_aug (real=3, 100 synth ban ngày quang, aug đơn giản, freeze=10), nâng imgsz=640 và dán thêm vật thể nhỏ (paste_car=2, paste_person=2, không dùng FDA) lên bản sao ảnh thật để tăng AP50 cho cả car và person mà không làm overfit backbone.",
+  "real": 3,
+  "synth": {"count": 100, "night": 0, "rain": 0, "fog": 0},
+  "augment": {
+    "fliplr": 0.5,
+    "hsv_h": 0.015,
+    "hsv_s": 0.5,
+    "hsv_v": 0.4,
+    "translate": 0.1,
+    "scale": 0.4
+  },
+  "offline": {
+    "copies": 1,
+    "apply_to": "real",
+    "paste_car": 2,
+    "paste_person": 2
+  },
+  "iterations": 450,
+  "imgsz": 640,
+  "freeze": 10
+}

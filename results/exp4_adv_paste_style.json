@@ -1,0 +1,96 @@
+{
+  "name": "exp4_adv_paste_style",
+  "protocol": 2,
+  "seed": 0,
+  "config": {
+    "note": "Kết hợp augmentation nâng cao: chuyển phong cách màu FDA từ ảnh thật sang synthetic, dán thêm vật thể nhỏ (paste_car, paste_person) và bật Mosaic để tăng khả năng phát hiện xe và người ở xa.",
+    "real": 3,
+    "synth": {
+      "count": 100,
+      "night": 0,
+      "rain": 0,
+      "fog": 0
+    },
+    "augment": {
+      "fliplr": 0.5,
+      "hsv_h": 0.015,
+      "hsv_s": 0.5,
+      "hsv_v": 0.4,
+      "translate": 0.1,
+      "scale": 0.4,
+      "mosaic": 0.8
+    },
+    "offline": {
+      "copies": 1,
+      "apply_to": "synth",
+      "style": "fda",
+      "paste_car": 3,
+      "paste_person": 2
+    },
+    "iterations": 600,
+    "imgsz": 480,
+    "freeze": 10
+  },
+  "train_images": {
+    "real": 90,
+    "synth": 100,
+    "augmented": 100
+  },
+  "device": "mps",
+  "train_seconds": 283,
+  "labels": "6d85f4db43c7",
+  "metrics": {
+    "test_real": {
+      "person": {
+        "support": 32,
+        "tp": 18,
+        "fp": 9,
+        "ap50": 67.2,
+        "recall": 56.2,
+        "precision": 66.7
+      },
+      "car": {
+        "support": 104,
+        "tp": 67,
+        "fp": 18,
+        "ap50": 70.3,
+        "recall": 64.4,
+        "precision": 78.8
+      },
+      "all": {
+        "support": 136,
+        "tp": 85,
+        "fp": 27,
+        "ap50": 68.8,
+        "recall": 62.5,
+        "precision": 75.9
+      }
+    },
+    "test_synth": {
+      "person": {
+        "support": 26,
+        "tp": 25,
+        "fp": 0,
+        "ap50": 99.9,
+        "recall": 96.2,
+        "precision": 100.0
+      },
+      "car": {
+        "support": 22,
+        "tp": 22,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 100.0
+      },
+      "all": {
+        "support": 48,
+        "tp": 47,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 97.9,
+        "precision": 100.0
+      }
+    }
+  }
+}

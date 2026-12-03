@@ -1,0 +1,79 @@
+{
+  "name": "exp1_mix_200",
+  "protocol": 2,
+  "seed": 0,
+  "config": {
+    "note": "Trộn 30 ảnh thật (lặp 2 lần) với 200 ảnh synthetic chưa lọc để kiểm tra xem bổ sung nhiều mẫu person từ CARLA có cải thiện AP50 trên ảnh thật không.",
+    "real": 2,
+    "synth": {
+      "count": 200
+    },
+    "augment": {},
+    "offline": {},
+    "iterations": 400,
+    "imgsz": 480,
+    "freeze": 10
+  },
+  "train_images": {
+    "real": 60,
+    "synth": 200,
+    "augmented": 0
+  },
+  "device": "mps",
+  "train_seconds": 214,
+  "labels": "6d85f4db43c7",
+  "metrics": {
+    "test_real": {
+      "person": {
+        "support": 32,
+        "tp": 17,
+        "fp": 4,
+        "ap50": 60.6,
+        "recall": 53.1,
+        "precision": 81.0
+      },
+      "car": {
+        "support": 104,
+        "tp": 64,
+        "fp": 29,
+        "ap50": 66.6,
+        "recall": 61.5,
+        "precision": 68.8
+      },
+      "all": {
+        "support": 136,
+        "tp": 81,
+        "fp": 33,
+        "ap50": 63.6,
+        "recall": 59.6,
+        "precision": 71.1
+      }
+    },
+    "test_synth": {
+      "person": {
+        "support": 26,
+        "tp": 26,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 100.0
+      },
+      "car": {
+        "support": 22,
+        "tp": 21,
+        "fp": 1,
+        "ap50": 95.5,
+        "recall": 95.5,
+        "precision": 95.5
+      },
+      "all": {
+        "support": 48,
+        "tp": 47,
+        "fp": 1,
+        "ap50": 97.8,
+        "recall": 97.9,
+        "precision": 97.9
+      }
+    }
+  }
+}

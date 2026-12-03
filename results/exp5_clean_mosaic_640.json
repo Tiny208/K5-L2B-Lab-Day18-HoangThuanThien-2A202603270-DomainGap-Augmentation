@@ -1,0 +1,91 @@
+{
+  "name": "exp5_clean_mosaic_640",
+  "protocol": 2,
+  "seed": 0,
+  "config": {
+    "note": "Bỏ FDA sau khi soát ảnh thấy loang màu, lọc 60 ảnh synthetic ban ngày trời quang có ít nhất 1 car để loại ảnh chỉ có xe buýt, tăng ảnh thật (real=4), bật Mosaic sạch, tăng imgsz=640 và giảm freeze=5 để bắt vật nhỏ ở xa.",
+    "real": 4,
+    "synth": {
+      "count": 60,
+      "night": 0,
+      "rain": 0,
+      "fog": 0,
+      "min_car": 1
+    },
+    "augment": {
+      "fliplr": 0.5,
+      "hsv_h": 0.015,
+      "hsv_s": 0.5,
+      "hsv_v": 0.4,
+      "translate": 0.1,
+      "scale": 0.5,
+      "mosaic": 0.8
+    },
+    "offline": {},
+    "iterations": 800,
+    "imgsz": 640,
+    "freeze": 5
+  },
+  "train_images": {
+    "real": 120,
+    "synth": 60,
+    "augmented": 0
+  },
+  "device": "mps",
+  "train_seconds": 905,
+  "labels": "6d85f4db43c7",
+  "metrics": {
+    "test_real": {
+      "person": {
+        "support": 32,
+        "tp": 15,
+        "fp": 5,
+        "ap50": 63.6,
+        "recall": 46.9,
+        "precision": 75.0
+      },
+      "car": {
+        "support": 104,
+        "tp": 68,
+        "fp": 5,
+        "ap50": 75.2,
+        "recall": 65.4,
+        "precision": 93.2
+      },
+      "all": {
+        "support": 136,
+        "tp": 83,
+        "fp": 10,
+        "ap50": 69.4,
+        "recall": 61.0,
+        "precision": 89.2
+      }
+    },
+    "test_synth": {
+      "person": {
+        "support": 26,
+        "tp": 26,
+        "fp": 1,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 96.3
+      },
+      "car": {
+        "support": 22,
+        "tp": 22,
+        "fp": 1,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 95.7
+      },
+      "all": {
+        "support": 48,
+        "tp": 48,
+        "fp": 2,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 96.0
+      }
+    }
+  }
+}

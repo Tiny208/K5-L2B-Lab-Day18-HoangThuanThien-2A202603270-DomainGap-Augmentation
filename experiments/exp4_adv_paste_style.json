@@ -1,0 +1,24 @@
+{
+  "note": "Kết hợp augmentation nâng cao: chuyển phong cách màu FDA từ ảnh thật sang synthetic, dán thêm vật thể nhỏ (paste_car, paste_person) và bật Mosaic để tăng khả năng phát hiện xe và người ở xa.",
+  "real": 3,
+  "synth": {"count": 100, "night": 0, "rain": 0, "fog": 0},
+  "augment": {
+    "fliplr": 0.5,
+    "hsv_h": 0.015,
+    "hsv_s": 0.5,
+    "hsv_v": 0.4,
+    "translate": 0.1,
+    "scale": 0.4,
+    "mosaic": 0.8
+  },
+  "offline": {
+    "copies": 1,
+    "apply_to": "synth",
+    "style": "fda",
+    "paste_car": 3,
+    "paste_person": 2
+  },
+  "iterations": 600,
+  "imgsz": 480,
+  "freeze": 10
+}

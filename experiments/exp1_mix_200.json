@@ -1,0 +1,10 @@
+{
+  "note": "Trộn 30 ảnh thật (lặp 2 lần) với 200 ảnh synthetic chưa lọc để kiểm tra xem bổ sung nhiều mẫu person từ CARLA có cải thiện AP50 trên ảnh thật không.",
+  "real": 2,
+  "synth": {"count": 200},
+  "augment": {},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

@@ -1,0 +1,18 @@
+{
+  "note": "Bỏ FDA sau khi soát ảnh thấy loang màu, lọc 60 ảnh synthetic ban ngày trời quang có ít nhất 1 car để loại ảnh chỉ có xe buýt, tăng ảnh thật (real=4), bật Mosaic sạch, tăng imgsz=640 và giảm freeze=5 để bắt vật nhỏ ở xa.",
+  "real": 4,
+  "synth": {"count": 60, "night": 0, "rain": 0, "fog": 0, "min_car": 1},
+  "augment": {
+    "fliplr": 0.5,
+    "hsv_h": 0.015,
+    "hsv_s": 0.5,
+    "hsv_v": 0.4,
+    "translate": 0.1,
+    "scale": 0.5,
+    "mosaic": 0.8
+  },
+  "offline": {},
+  "iterations": 800,
+  "imgsz": 640,
+  "freeze": 5
+}

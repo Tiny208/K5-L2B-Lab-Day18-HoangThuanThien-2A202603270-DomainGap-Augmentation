@@ -22,6 +22,13 @@ textarea { display: block; width: 100% }
 .edge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
 .edge-grid label { display: grid }
 #details { min-height: 1.5em; font-variant-numeric: tabular-nums }
+.size-panel { margin-top: .6rem; padding: .5rem; background: #fff; border: 1px solid #c5ceda; border-radius: 4px; font-size: .9rem; font-variant-numeric: tabular-nums }
+.size-badge { display: inline-block; padding: .08rem .4rem; border-radius: 3px; font-weight: 600; font-size: .82rem }
+.size-ok { background: #e2f6ea; color: #11663a }
+.size-warn { background: #fff3d6; color: #8a5200 }
+.size-small { background: #ffe2e2; color: #a61b1b }
+.small-list { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem }
+.small-list button { font-size: .82rem; padding: .15rem .4rem; margin: 0 }
 .table-wrap { max-height: 13rem; overflow: auto; margin-top: .6rem }
 table { width: 100%; text-align: left; border-collapse: collapse }
 th, td { border-bottom: 1px solid #c5ceda; padding: .2rem .4rem }
@@ -42,6 +49,8 @@ thead { position: sticky; top: 0; background: #e5eaf1 }
       <button id="zoomIn" aria-label="Phóng to">+</button><button id="zoomOut" aria-label="Thu nhỏ">−</button>
       <button id="fit">Toàn ảnh</button><button id="pan" aria-pressed="false">Kéo ảnh</button>
       <button id="toggle" aria-pressed="false">Ẩn box</button>
+      <button id="showSize" aria-pressed="true">Hiện kích thước</button>
+      <button id="highlightSmall" aria-pressed="true">Đánh dấu box &lt; 12×12</button>
     </div>
     <canvas id="view" tabindex="0" aria-label="Ảnh đang xem"></canvas>
     <p id="details"></p>
@@ -62,6 +71,12 @@ thead { position: sticky; top: 0; background: #e5eaf1 }
     </div>
     <button id="apply">Áp dụng tọa độ</button>
     <button id="remove">Xóa box</button><button id="undo">Hoàn tác</button>
+    <div id="sizePanel" class="size-panel">
+      <div><b>Kiểm tra kích thước box</b> (ngưỡng 12×12 px)</div>
+      <div id="selectedSize" style="margin-top:.3rem">Chọn một box để xem kích thước.</div>
+      <div id="smallSummary" style="margin-top:.4rem"></div>
+      <div id="smallList" class="small-list"></div>
+    </div>
   </fieldset>
   <fieldset id="tagPanel" hidden>
     <legend>Tag điều kiện</legend>
@@ -107,6 +122,8 @@ function startEditor() {
   const limit = (value, min, max) => Math.max(min, Math.min(value, max));
   let frameIndex = 0, frame, image, selected = -1, visible = true, drag = null;
   let panMode = false, addMode = false, dirty = false, restored = false;
+  let showSize = true, highlightSmall = true;
+  const MIN_BOX_PX = 12, MIN_BOX_AREA = MIN_BOX_PX * MIN_BOX_PX;
   let lastSaved = null;
   let zoom = 1, offsetX = 0, offsetY = 0, width = 0, height = 0, ratio = 1;
   const scale = () => zoom * Math.min(width / frame.width, height / frame.height);
@@ -271,6 +288,59 @@ function startEditor() {
     return [[x, y], [r, y], [x, b], [r, b]];
   }
 
+  function boxMetrics([x, y, r, b]) {
+    const w = Math.max(0, r - x), h = Math.max(0, b - y), area = w * h;
+    const status = (w < MIN_BOX_PX && h < MIN_BOX_PX) || area < MIN_BOX_AREA ? "small"
+      : (w < MIN_BOX_PX || h < MIN_BOX_PX) ? "warn" : "ok";
+    return {
+      w: Number(w.toFixed(1)),
+      h: Number(h.toFixed(1)),
+      area: Math.round(area),
+      status
+    };
+  }
+
+  function statusText(status) {
+    if (status === "small") return "Nhỏ hơn 12×12 — nên bỏ";
+    if (status === "warn") return "1 cạnh < 12 px — cân nhắc";
+    return "Đạt (≥ 12×12 px)";
+  }
+
+  function updateSizePanel(box, previewBounds = null) {
+    if (!editable) return;
+    const targetBounds = previewBounds || box?.bounds;
+    const selEl = el("selectedSize");
+    if (targetBounds) {
+      const m = boxMetrics(targetBounds);
+      const cls = m.status === "small" ? "size-small" : m.status === "warn" ? "size-warn" : "size-ok";
+      selEl.innerHTML = (previewBounds ? "Đang vẽ: " : "Đang chọn: ") +
+        "<b>" + m.w + " × " + m.h + " px</b> (diện tích " + m.area + " px²) " +
+        '<span class="size-badge ' + cls + '">' + statusText(m.status) + "</span>";
+    } else {
+      selEl.textContent = "Chọn hoặc vẽ một box để xem kích thước.";
+    }
+    const listEl = el("smallList");
+    const sumEl = el("smallSummary");
+    listEl.replaceChildren();
+    const flagged = frame.boxes.map((item, i) => ({item, i, m: boxMetrics(item.bounds)}))
+      .filter(({m}) => m.status !== "ok");
+    if (!flagged.length) {
+      sumEl.textContent = "Ảnh này không có box nào có cạnh < 12 px.";
+      return;
+    }
+    const smallCount = flagged.filter(({m}) => m.status === "small").length;
+    sumEl.textContent = "Ảnh này có " + flagged.length + " box có cạnh < 12 px" +
+      (smallCount ? " (" + smallCount + " box nhỏ hơn 12×12):" : ":");
+    flagged.forEach(({item, i, m}) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = m.status === "small" ? "size-small" : "size-warn";
+      btn.textContent = "#" + (i + 1) + " " + item.label + " " + m.w + "×" + m.h;
+      btn.onclick = () => choose(i);
+      listEl.append(btn);
+    });
+  }
+
   function paint(preview) {
     const s = scale();
     if (!s) return;
@@ -283,8 +353,14 @@ function startEditor() {
     ctx.font = 13 / s + "px system-ui";
     if (visible) frame.boxes.forEach((box, index) => {
       const [x, y, r, b] = box.bounds;
-      const color = index === selected ? "#ffe45c" : "#49ffe2";
-      const text = box.label + (box.attributes.box_id ? " · " + box.attributes.box_id : "");
+      const m = boxMetrics(box.bounds);
+      let color = index === selected ? "#ffe45c" : "#49ffe2";
+      if (highlightSmall && index !== selected) {
+        if (m.status === "small") color = "#ff5a5f";
+        else if (m.status === "warn") color = "#ff9f1c";
+      }
+      const sizeStr = showSize ? " " + m.w + "×" + m.h : "";
+      const text = box.label + (box.attributes.box_id ? " · " + box.attributes.box_id : "") + sizeStr;
       outline(box.bounds, color);
       const dx = limit(x, 0, Math.max(0, frame.width - ctx.measureText(text).width - 6 / s));
       const dy = Math.max(y - 4 / s, 13 / s);
@@ -296,7 +372,18 @@ function startEditor() {
         ctx.fillRect(px - 3 / s, py - 3 / s, 6 / s, 6 / s);
       }
     });
-    if (preview) outline(preview, "#ffee62");
+    if (preview) {
+      const pm = boxMetrics(preview);
+      const pColor = pm.status === "small" ? "#ff5a5f" : "#ffee62";
+      outline(preview, pColor);
+      const pText = pm.w + "×" + pm.h + " px";
+      const pdx = limit(preview[0], 0, Math.max(0, frame.width - ctx.measureText(pText).width - 6 / s));
+      const pdy = Math.max(preview[1] - 4 / s, 13 / s);
+      ctx.fillStyle = "#142337";
+      ctx.fillRect(pdx, pdy - 13 / s, ctx.measureText(pText).width + 6 / s, 16 / s);
+      ctx.fillStyle = pColor;
+      ctx.fillText(pText, pdx + 3 / s, pdy);
+    }
   }
 
   function resize() {
@@ -325,7 +412,11 @@ function startEditor() {
     const box = frame.boxes[index];
     if (editable) {
       el("boxes").replaceChildren(new Option("Chọn box", "-1"));
-      frame.boxes.forEach((item, i) => el("boxes").add(new Option((i + 1) + " · " + item.label, i)));
+      frame.boxes.forEach((item, i) => {
+        const m = boxMetrics(item.bounds);
+        const flag = m.status === "small" ? " ✖" : m.status === "warn" ? " ⚠" : "";
+        el("boxes").add(new Option((i + 1) + " · " + item.label + " (" + m.w + "×" + m.h + ")" + flag, i));
+      });
       el("boxes").value = String(index);
       if (!keepCoords) coords.forEach((key, i) => el(key).value = box ? box.bounds[i] : "");
       if (box) el("label").value = box.label;
@@ -334,9 +425,12 @@ function startEditor() {
     }
     if (box) {
       const [x, y, r, b] = box.bounds.map(value => Number(value.toFixed(2)));
+      const m = boxMetrics(box.bounds);
       el("details").textContent = box.label + (box.attributes.box_id ? " · " + box.attributes.box_id : "") +
-        " · (" + x + ", " + y + ") – (" + r + ", " + b + ") px";
+        " · (" + x + ", " + y + ") – (" + r + ", " + b + ") px · Kích thước: " +
+        m.w + " × " + m.h + " px (" + m.area + " px²) · " + statusText(m.status);
     } else el("details").textContent = frame.detail || "";
+    updateSizePanel(box);
     paint();
   }
 
@@ -455,6 +549,16 @@ function startEditor() {
     buttonState("toggle", !visible);
     choose(-1);
   };
+  el("showSize").onclick = () => {
+    showSize = !showSize;
+    buttonState("showSize", showSize);
+    paint();
+  };
+  el("highlightSmall").onclick = () => {
+    highlightSmall = !highlightSmall;
+    buttonState("highlightSmall", highlightSmall);
+    paint();
+  };
   el("zoomIn").onclick = () => setZoom(zoom * 1.25);
   el("zoomOut").onclick = () => setZoom(zoom / 1.25);
   el("fit").onclick = () => setZoom(1);
@@ -517,7 +621,13 @@ function startEditor() {
       offsetY = drag.offsetY + point[1] - drag.start[1];
       constrainPan();
       paint();
-    } else if (drag.kind !== "click") paint(dragBounds(drag, point));
+    } else if (drag.kind !== "click") {
+      const bounds = dragBounds(drag, point);
+      const m = boxMetrics(bounds);
+      el("details").textContent = "Đang kéo: " + m.w + " × " + m.h + " px (" + m.area + " px²) · " + statusText(m.status);
+      updateSizePanel(frame.boxes[selected], bounds);
+      paint(bounds);
+    }
   };
 
   canvas.onpointercancel = () => { drag = null; paint(); };

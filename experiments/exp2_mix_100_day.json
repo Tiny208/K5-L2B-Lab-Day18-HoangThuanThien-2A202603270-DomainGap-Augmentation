@@ -1,0 +1,10 @@
+{
+  "note": "Giảm synthetic xuống 100 ảnh và lọc ban ngày trời quang (night=0, rain=0, fog=0), đồng thời lặp ảnh thật 3 lần để cân bằng tỷ lệ thật/mô phỏng và giảm domain gap thời tiết.",
+  "real": 3,
+  "synth": {"count": 100, "night": 0, "rain": 0, "fog": 0},
+  "augment": {},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}
